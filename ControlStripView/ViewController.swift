@@ -7,70 +7,46 @@
 
 import UIKit
 
-class ItemView: UIView, ControlStripViewItem {
-    var centerInStripView: Bool = false
-    var hugStripView: Bool = false
-    var index: Int = 0
-    
-    init(frame: CGRect = .zero, index: Int = 0) {
-        super.init(frame: frame)
-        self.index = index
-        commonInit()
-    }
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        commonInit()
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        commonInit()
-    }
-    
-    func commonInit() {
-        let stack = UIStackView()
-        addSubview(stack)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.leftAnchor.constraint(equalTo: leftAnchor).isActive = true
-        stack.rightAnchor.constraint(equalTo: rightAnchor).isActive = true
-        stack.topAnchor.constraint(equalTo: topAnchor).isActive = true
-        stack.bottomAnchor.constraint(equalTo: bottomAnchor).isActive = true
-        stack.axis = .vertical
-        stack.spacing = 8
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.backgroundColor = .lightGray
-        let label = UILabel()
-        label.text = "Item \(index + 1)"
-        let button = UIButton(type: .system)
-        button.setTitle("Button \(index + 1)", for: .normal)
-        stack.addArrangedSubview(label)
-        stack.addArrangedSubview(button)
-    }
-}
-
 class ViewController: UIViewController {
     @IBOutlet weak var hStrip: ControlStripView?
     @IBOutlet weak var vStrip: ControlStripView?
-        
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
+        // Groups of controls: the gaps between the groups grow, or the strip scrolls.
         hStrip?.axis = .horizontal
+        hStrip?.fill = .spacing
+        hStrip?.minimumSpacing = 18
+        hStrip?.alignment = .leading
+        hStrip?.setItems([group("OSC", count: 3), group("FILTER", count: 2), group("OUT", count: 1)])
+
+        // One centered column, or a scrolling column.
         vStrip?.axis = .vertical
-        
-        for i in 0..<6 {
-            // horizontal
-            let hItem = ItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 100), index: i)
-            hItem.centerInStripView = false
-            hItem.hugStripView = true
-            hStrip?.addItem(hItem)
-            // vertical
-            let vItem = ItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 100), index: i)
-            vItem.centerInStripView = true
-            vItem.hugStripView = false
-            vStrip?.addItem(vItem)
-        }
+        vStrip?.fill = .center
+        vStrip?.alignment = .center
+        vStrip?.setItems((1...6).map { control("Item \($0)") })
+    }
+
+    /// An item can be any view: here a heading over a row of controls.
+    private func group(_ title: String, count: Int) -> UIView {
+        let label = UILabel()
+        label.text = title
+        label.textAlignment = .center
+        let row = UIStackView(arrangedSubviews: (1...count).map { control("\($0)") })
+        row.spacing = 6
+        let stack = UIStackView(arrangedSubviews: [label, row])
+        stack.axis = .vertical
+        stack.spacing = 4
+        return stack
+    }
+
+    private func control(_ title: String) -> UIView {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.backgroundColor = .lightGray
+        button.widthAnchor.constraint(equalToConstant: 80).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 60).isActive = true
+        return button
     }
 }
